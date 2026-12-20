@@ -356,6 +356,15 @@ pub async fn run_command(
     tetherd::create_private_dir(dir).with_context(|| format!("creating {}", dir.display()))?;
     let dir = dir.canonicalize()?;
     let socket = dir.join("tetherd.sock");
+    let length = socket.as_os_str().len();
+    if length > tetherd::MAX_SOCKET_PATH {
+        anyhow::bail!(
+            "the socket path is {length} bytes and the system allows {}: {}\n\
+             Use --dir to choose a shorter path for the run directory.",
+            tetherd::MAX_SOCKET_PATH,
+            socket.display()
+        );
+    }
 
     if tetherd::connect(&socket).await.is_err() {
         // Appended to, as the SDKs do: the log of the daemon before this one

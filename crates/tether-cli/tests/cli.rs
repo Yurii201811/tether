@@ -1205,6 +1205,35 @@ fn a_tar_that_is_not_a_packed_trace_is_refused() {
 
 #[cfg(unix)]
 #[test]
+fn run_rejects_a_long_socket_path_before_starting_the_daemon() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let out_dir = dir.path().join("界".repeat(36));
+    let out = tether(&[
+        "run",
+        "--dir",
+        out_dir.to_str().expect("utf-8 path"),
+        "--",
+        "true",
+    ]);
+    assert!(!out.status.success());
+    let socket = out_dir
+        .canonicalize()
+        .expect("canonicalize")
+        .join("tetherd.sock");
+    let error = String::from_utf8_lossy(&out.stderr);
+    let limit = if cfg!(target_os = "linux") { 107 } else { 103 };
+    assert!(
+        error.contains(&format!("{} bytes", socket.as_os_str().len())),
+        "{error}"
+    );
+    assert!(error.contains(&format!("allows {limit}")), "{error}");
+    assert!(error.contains(&socket.display().to_string()), "{error}");
+    assert!(error.contains("--dir"), "{error}");
+    assert!(!out_dir.join("tetherd.log").exists());
+}
+
+#[cfg(unix)]
+#[test]
 fn run_with_a_command_starts_the_daemon_and_tells_the_agent_where_it_is() {
     // A short directory: a Unix socket path has a small length limit.
     let dir = tempfile::tempdir().expect("tempdir");
