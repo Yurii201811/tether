@@ -6,7 +6,7 @@ What changed in each release of Tether, newest first. The format follows [Keep a
 
 ### Fixed
 
-- `tether run -- <command>` and both SDKs now tell you when the daemon's socket path is too long and how to shorten it, without waiting for the daemon to start. (thanks @Yurii201811)
+- `tether run -- <command>` and both SDKs now tell you when the daemon's socket path is too long and how to shorten it, without waiting for the daemon to start. (#122, thanks @Yurii201811)
 
 ## v0.7.0 - 2026-12-12
 
